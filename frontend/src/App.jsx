@@ -15,13 +15,65 @@ import DiagnosisStory, { IdentityStrip } from "./DiagnosisStory";
 import HowToCapturePanel from "./HowToCapturePanel";
 
 const SEVERITY_COLOR = { critical: "var(--red)", warning: "var(--amber)", info: "var(--blue)" };
-const CONFIDENCE_COLOR = { HIGH: "var(--green)", MEDIUM: "var(--amber)", LOW: "var(--orange)", UNCONFIRMED: "var(--muted)" };
+const CONFIDENCE_COLOR = { HIGH: "var(--green)", MEDIUM: "var(--amber)", LOW: "var(--orange)", UNCONFIRMED: "var(--neutral-fill)" };
 const TABS = [
   { id: "overview", label: "Overview" },
   { id: "connectivity", label: "Connectivity" },
   { id: "battery", label: "Battery" },
   { id: "timeline", label: "Timeline" },
 ];
+
+// The ParseCat mark: a cat head whose whiskers are parsed log lines.
+// Colours come from theme.css (see docs/brand/parsecat-brand-system.html).
+function BrandMark() {
+  return (
+    <svg className="brand-mark" viewBox="0 0 64 64" role="img" aria-label="ParseCat">
+      <path fill="var(--text)" d="M12 8 L26 20 H38 L52 8 C55 6 57 8 57 11 V36 C57 50 46 58 32 58 C18 58 7 50 7 36 V11 C7 8 9 6 12 8 Z" />
+      <rect x="20" y="33" width="7" height="3.2" rx="1.6" fill="var(--panel)" />
+      <rect x="37" y="33" width="7" height="3.2" rx="1.6" fill="var(--panel)" />
+      <path d="M29.5 42 h5 l-2.5 3 z" fill="var(--panel)" />
+      <g stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round">
+        <path d="M0 38 h11 M2 44 h9 M4 50 h7" />
+        <path d="M53 38 h11 M53 44 h9 M53 50 h7" />
+      </g>
+    </svg>
+  );
+}
+
+const THEME_KEY = "parsecat-theme";
+const THEME_CYCLE = { system: "light", light: "dark", dark: "system" };
+
+// "system" leaves data-theme unset so theme.css follows prefers-color-scheme.
+function ThemeToggle() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_KEY) || "system";
+    } catch {
+      return "system";
+    }
+  });
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "system") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* storage unavailable: theme still applies for this visit */
+    }
+  }, [theme]);
+  const label = { system: "Auto", light: "Light", dark: "Dark" }[theme];
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={() => setTheme(THEME_CYCLE[theme] || "system")}
+      title="Theme: Auto follows your OS. Click to cycle Auto, Light, Dark."
+    >
+      Theme: {label}
+    </button>
+  );
+}
 
 async function api(path, opts) {
   const res = await fetch(`/api${path}`, opts);
@@ -1074,8 +1126,13 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">ParseCat</div>
+        <div className="brand-lockup">
+          <BrandMark />
+          <div className="brand">Parse<span>Cat</span></div>
+        </div>
         <div className="tagline">Device log diagnosis, backed by parsed facts, not vibes.</div>
+        <div className="topbar-spacer" />
+        <ThemeToggle />
       </header>
 
       <div className="layout">
@@ -2072,22 +2129,25 @@ export default function App() {
       </div>
 
       <style>{`
-        :root {
-          --bg: #0b0f17; --panel: #121826; --panel-border: #232c3d;
-          --text: #e6e9ef; --muted: #7c8798; --accent: #ff8a3d; --accent-dark: #d96f26;
-          --green: #2fbf71; --amber: #d9a72f; --red: #e5484d; --orange: #e5843d; --blue: #4a9eff;
-        }
         * { box-sizing: border-box; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        input:focus, textarea:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-tint); }
         body { margin: 0; background: var(--bg); }
-        .app { min-height: 100vh; background: var(--bg); color: var(--text); font-family: -apple-system, system-ui, sans-serif; }
-        .topbar { padding: 20px 28px; border-bottom: 1px solid var(--panel-border); display: flex; align-items: baseline; gap: 14px; }
-        .brand { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+        .app { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+        .topbar { padding: 16px 28px; border-bottom: 1px solid var(--panel-border); display: flex; align-items: center; gap: 14px; background: var(--panel); }
+        .brand-lockup { display: flex; align-items: center; gap: 10px; }
+        .brand-mark { width: 30px; height: 30px; flex: none; }
+        .topbar-spacer { flex: 1; }
+        .theme-toggle { background: var(--inset); color: var(--muted); border: 1px solid var(--panel-border); border-radius: var(--r-pill); padding: 6px 12px; font-size: 12px; font-weight: 600; }
+        .theme-toggle:hover:not(:disabled) { background: var(--inset-2); color: var(--text); }
+        .brand { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.04em; }
+        .brand span { color: var(--accent-text); }
         .tagline { color: var(--muted); font-size: 13px; }
         .layout { display: grid; grid-template-columns: 300px 1fr; gap: 20px; padding: 20px 28px; align-items: start; }
         .sidebar { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 20px; }
         .main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
         .panel {
-          background: var(--panel); border: 1px solid var(--panel-border); border-radius: 10px; padding: 16px 18px;
+          background: var(--panel); border: 1px solid var(--panel-border); border-radius: var(--r-panel); padding: 18px 20px; box-shadow: var(--shadow);
           /* .panel is a flex child of .main, which defaults flex items to
              min-width: auto -- refusing to shrink below their widest
              content (a long stack frame, kernel message, or build
@@ -2099,16 +2159,17 @@ export default function App() {
           min-width: 0;
           overflow-x: auto;
         }
-        .panel h2 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+        .panel h2 { margin: 0 0 12px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
         .panel h3 { margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
         label { display: block; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
         input[type=text], textarea, input[type=file] {
+          outline-offset: 1px;
           display: block; width: 100%; margin-top: 6px; padding: 9px 10px; font: inherit; font-size: 14px;
-          background: #0e1420; color: var(--text); border: 1px solid var(--panel-border); border-radius: 6px;
+          background: var(--inset); color: var(--text); border: 1px solid var(--panel-border); border-radius: 6px;
         }
         textarea { resize: vertical; }
         select {
-          padding: 8px 10px; font: inherit; font-size: 13px; background: #0e1420; color: var(--text);
+          padding: 8px 10px; font: inherit; font-size: 13px; background: var(--inset); color: var(--text);
           border: 1px solid var(--panel-border); border-radius: 6px; margin-top: 4px;
         }
         .identifier-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
@@ -2118,13 +2179,14 @@ export default function App() {
         .inline-label { margin-bottom: 0; flex: 0 0 auto; }
         .inline-label select { display: block; }
         button {
-          padding: 9px 18px; border-radius: 6px; border: none; background: var(--accent); color: #1a0e05;
-          cursor: pointer; font-weight: 700; font-size: 13px;
+          padding: 9px 18px; border-radius: var(--r-btn); border: none; background: var(--accent); color: var(--on-accent);
+          cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13.5px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
         }
         button:hover:not(:disabled) { background: var(--accent-dark); }
+        .tab, .scope-toggle button, .how-to-capture-toggle, .theme-toggle { box-shadow: none; }
         button:disabled { opacity: 0.4; cursor: not-allowed; }
-        .secondary-btn { margin-bottom: 10px; background: #273247; color: var(--text); }
-        .secondary-btn:hover:not(:disabled) { background: #32405a; }
+        .secondary-btn { margin-bottom: 10px; background: var(--btn-2); color: var(--btn-2-text); box-shadow: none; }
+        .secondary-btn:hover:not(:disabled) { background: var(--btn-2-hover); }
         .error { color: var(--red); padding: 12px; border: 1px solid var(--red); border-radius: 6px; white-space: pre-wrap; font-size: 13px; }
         .muted { color: var(--muted); }
         .small { font-size: 12px; }
@@ -2132,8 +2194,8 @@ export default function App() {
 
         .capture-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
         .capture-list li { padding: 8px 10px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; border-left: 3px solid transparent; }
-        .capture-list li:hover { background: #0e1420; }
-        .capture-list li.active { border-color: var(--accent); background: #1a1408; }
+        .capture-list li:hover { background: var(--inset); }
+        .capture-list li.active { border-color: var(--accent); background: var(--accent-tint); }
         .capture-list li.has-findings { border-left-color: var(--red); }
         .cap-name { font-size: 13px; display: flex; align-items: center; gap: 6px; }
         .sev-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
@@ -2141,23 +2203,23 @@ export default function App() {
         .ask-hero { border-color: var(--accent); }
         .ask-hero-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
         .ask-hero-head h2 { margin-bottom: 0; }
-        .scope-toggle { display: flex; gap: 4px; background: #0e1420; border: 1px solid var(--panel-border); border-radius: 8px; padding: 3px; }
+        .scope-toggle { display: flex; gap: 4px; background: var(--inset); border: 1px solid var(--panel-border); border-radius: 8px; padding: 3px; }
         .scope-toggle button { background: transparent; color: var(--muted); padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 6px; }
         .scope-toggle button:hover:not(:disabled) { background: transparent; color: var(--text); }
-        .scope-toggle button.active { background: var(--accent); color: #1a0e05; }
+        .scope-toggle button.active { background: var(--accent); color: var(--on-accent); }
         .severity-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
         .scan-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
         .finding-tally { display: flex; gap: 16px; margin-bottom: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
         .finding-count b { font-size: 15px; }
         .finding-list { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 7px; }
-        .finding-list li { background: #0e1420; border: 1px solid var(--panel-border); border-left: 3px solid var(--muted); border-radius: 6px; padding: 9px 12px; }
+        .finding-list li { background: var(--inset); border: 1px solid var(--panel-border); border-left: 3px solid var(--muted); border-radius: 6px; padding: 9px 12px; }
         .finding-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
-        .finding-occ { font-family: ui-monospace, monospace; font-size: 12px; color: var(--amber); font-weight: 700; }
+        .finding-occ { font-family: var(--font-mono); font-size: 12px; color: var(--amber); font-weight: 700; }
         .finding-detail { margin-top: 3px; word-break: break-word; }
         .finding-meta { display: flex; align-items: center; gap: 10px; margin-top: 5px; flex-wrap: wrap; }
         .ask-result { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--panel-border); }
 
-        .answer-band { border: 1px solid var(--panel-border); border-radius: 8px; padding: 12px 14px; margin: 12px 0; background: #0e1420; }
+        .answer-band { border: 1px solid var(--panel-border); border-radius: 8px; padding: 12px 14px; margin: 12px 0; background: var(--inset); }
         .verified-band { border-color: var(--green); }
         .narration-band { border-color: var(--blue); }
         .answer-band-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
@@ -2166,32 +2228,32 @@ export default function App() {
         .verified-subhead { margin: 12px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
         .empty-verified { color: var(--amber); font-weight: 600; margin: 8px 0 0; }
         .verified-fact-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-        .verified-fact { background: #10151f; border: 1px solid #1c2433; border-radius: 6px; padding: 8px 10px; }
+        .verified-fact { background: var(--inset-2); border: 1px solid var(--hairline); border-radius: 6px; padding: 8px 10px; }
         .verified-fact-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
         .verified-cat { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
         .verified-fact-meta { display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
-        .next-steps-band { margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--amber); border-radius: 8px; background: #14110a; }
+        .next-steps-band { margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--amber); border-radius: 8px; background: var(--amber-tint); }
         .next-steps-band h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--amber); }
         .next-steps-body { max-height: 240px; border-style: dashed; }
         .ask-result-toolbar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
 
-        .diagnosis-story { border: 1px solid var(--panel-border); border-radius: 8px; padding: 12px 14px; margin: 12px 0; background: #0c1018; border-color: var(--amber); }
+        .diagnosis-story { border: 1px solid var(--panel-border); border-radius: 8px; padding: 12px 14px; margin: 12px 0; background: var(--inset-2); border-color: var(--amber); }
         .diagnosis-story-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
         .diagnosis-story-head h3 { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
         .classification-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .classification-label { text-transform: uppercase; letter-spacing: 0.04em; }
-        .identity-strip { margin: 10px 0 12px; padding: 10px 12px; border: 1px solid var(--panel-border); border-radius: 8px; background: #0e1420; }
+        .identity-strip { margin: 10px 0 12px; padding: 10px 12px; border: 1px solid var(--panel-border); border-radius: 8px; background: var(--inset); }
         .identity-strip-compact { margin: 0 0 12px; }
         .identity-strip-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
         .identity-strip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px 16px; margin: 0; }
         .identity-strip-item dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 2px; }
-        .identity-strip-item dd { margin: 0; font-size: 12.5px; font-family: ui-monospace, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .identity-strip-item dd { margin: 0; font-size: 12.5px; font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .story-panel { margin-top: 12px; }
         .story-panel-title { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
         .story-honest-note { margin: 0 0 8px; }
         .ea-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .ea-grid-single { grid-template-columns: 1fr; }
-        .ea-card { border: 1px solid var(--panel-border); border-radius: 6px; padding: 10px 12px; background: #10151f; }
+        .ea-card { border: 1px solid var(--panel-border); border-radius: 6px; padding: 10px 12px; background: var(--inset-2); }
         .ea-expected { border-color: var(--blue); }
         .ea-actual { border-color: var(--amber); }
         .ea-card-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
@@ -2199,8 +2261,8 @@ export default function App() {
         .seq-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
         .seq-step { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
         .cited-timeline-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 280px; overflow-y: auto; }
-        .cited-timeline-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 10px; align-items: start; padding: 6px 8px; border-radius: 4px; font-size: 12px; background: #10151f; border: 1px solid #1c2433; }
-        .cited-ts { color: var(--muted); font-family: ui-monospace, monospace; }
+        .cited-timeline-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 10px; align-items: start; padding: 6px 8px; border-radius: 4px; font-size: 12px; background: var(--inset-2); border: 1px solid var(--hairline); }
+        .cited-ts { color: var(--muted); font-family: var(--font-mono); }
         .cited-label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .cited-cites { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
         @media (max-width: 720px) {
@@ -2212,7 +2274,7 @@ export default function App() {
         .tabbar { display: flex; gap: 2px; border-bottom: 1px solid var(--panel-border); position: sticky; top: 0; z-index: 2; background: var(--bg); padding-top: 2px; }
         .tab { background: transparent; color: var(--muted); border: none; border-radius: 8px 8px 0 0; padding: 9px 16px; font-size: 13px; font-weight: 600; }
         .tab:hover:not(:disabled) { background: var(--panel); color: var(--text); }
-        .tab.active { background: var(--panel); color: var(--accent); border: 1px solid var(--panel-border); border-bottom-color: var(--panel); position: relative; top: 1px; }
+        .tab.active { background: var(--panel); color: var(--accent-text); border: 1px solid var(--panel-border); border-bottom-color: var(--panel); position: relative; top: 1px; }
 
         .triage-panel { position: sticky; top: 0; z-index: 2; }
         .triage-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 10px; }
@@ -2220,21 +2282,21 @@ export default function App() {
         .triage-grid { display: grid; grid-template-columns: minmax(180px, 1.3fr) minmax(180px, 1.3fr) 130px 130px; gap: 12px; align-items: end; }
         input[type=number], input[type=time] {
           display: block; width: 100%; margin-top: 6px; padding: 9px 10px; font: inherit; font-size: 14px;
-          background: #0e1420; color: var(--text); border: 1px solid var(--panel-border); border-radius: 6px;
+          background: var(--inset); color: var(--text); border: 1px solid var(--panel-border); border-radius: 6px;
         }
 
         .device-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 24px; }
-        .device-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dashed #1c2433; font-size: 13px; }
+        .device-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dashed var(--hairline); font-size: 13px; }
         .device-key { color: var(--muted); flex-shrink: 0; }
-        .device-val { text-align: right; word-break: break-word; font-family: ui-monospace, monospace; font-size: 12px; }
+        .device-val { text-align: right; word-break: break-word; font-family: var(--font-mono); font-size: 12px; }
         .device-info-block { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--panel-border); }
         .device-info-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
 
-        .capture-tag { display: inline-block; background: #1a2337; color: var(--blue); font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+        .capture-tag { display: inline-block; background: var(--blue-tint); color: var(--blue); font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: var(--r-pill); white-space: nowrap; }
 
         .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-        .stat { background: #0e1420; border: 1px solid var(--panel-border); border-radius: 8px; padding: 12px; }
-        .stat-value { font-size: 24px; font-weight: 800; }
+        .stat { background: var(--inset); border: 1px solid var(--panel-border); border-radius: 8px; padding: 12px; }
+        .stat-value { font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
         .stat-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
         .stat-critical .stat-value { color: var(--red); }
         .warn-text { color: var(--amber); font-weight: 600; }
@@ -2246,16 +2308,16 @@ export default function App() {
         /* A single giant unbroken token (a full stack frame path, a build
            fingerprint) still wraps here rather than forcing the panel's
            scrollbar wider than it needs to be for one long cell. */
-        .fact-table td { padding: 6px 8px; border-top: 1px solid #1c2433; overflow-wrap: anywhere; }
-        .src { color: var(--blue); font-family: ui-monospace, monospace; font-size: 11px; white-space: nowrap; }
+        .fact-table td { padding: 6px 8px; border-top: 1px solid var(--hairline); overflow-wrap: anywhere; }
+        .src { color: var(--blue); font-family: var(--font-mono); font-size: 11px; white-space: nowrap; }
 
         .timeline { display: flex; flex-direction: column; gap: 2px; max-height: 340px; overflow-y: auto; }
         .timeline-row { display: grid; grid-template-columns: 10px 150px 1fr auto; align-items: center; gap: 10px; padding: 5px 4px; border-radius: 4px; font-size: 12px; }
-        .timeline-row:hover { background: #0e1420; }
+        .timeline-row:hover { background: var(--inset); }
         .timeline-dot { width: 8px; height: 8px; border-radius: 50%; }
-        .timeline-ts { color: var(--muted); font-family: ui-monospace, monospace; }
+        .timeline-ts { color: var(--muted); font-family: var(--font-mono); }
 
-        .coverage-notice { border: 1px solid var(--panel-border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: #0e1420; font-size: 13px; }
+        .coverage-notice { border: 1px solid var(--panel-border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: var(--inset); font-size: 13px; }
         .coverage-notice p { margin: 6px 0 0; }
         .coverage-notice.coverage-gap { border-color: var(--amber); }
         .coverage-notice.coverage-ok { border-color: var(--green); }
@@ -2276,18 +2338,18 @@ export default function App() {
         .how-to-capture-docs { margin-top: 10px; }
         .how-to-capture-body a { color: var(--blue); }
 
-        .claim-card { border: 1px solid var(--panel-border); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #0e1420; }
+        .claim-card { border: 1px solid var(--panel-border); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: var(--inset); }
         .claim-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-        .badge { color: #10131a; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px; }
-        .device-badge { background: var(--blue); color: #061019; }
-        .history { margin-top: 8px; font-size: 12px; background: #10151f; padding: 8px; border-radius: 6px; color: var(--muted); }
-        .report { background: #0e1420; padding: 14px 16px; border-radius: 6px; font-size: 13px; max-height: 480px; overflow: auto; border: 1px solid var(--panel-border); line-height: 1.55; }
-        .report-heading { margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+        .badge { color: var(--badge-ink); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: var(--r-pill); }
+        .device-badge { background: var(--blue); color: var(--badge-ink); }
+        .history { margin-top: 8px; font-size: 12px; background: var(--inset-2); padding: 8px; border-radius: 6px; color: var(--muted); }
+        .report { background: var(--inset); padding: 14px 16px; border-radius: 6px; font-size: 13px; max-height: 480px; overflow: auto; border: 1px solid var(--panel-border); line-height: 1.55; }
+        .report-heading { margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent-text); }
         .report-heading:first-child { margin-top: 0; }
         .report-para { margin: 0 0 10px; color: var(--text); }
         .report-list { margin: 0 0 10px; padding-left: 20px; }
         .report-list li { margin-bottom: 4px; }
-        .inline-code { background: #1a2337; color: var(--blue); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12px; }
+        .inline-code { background: var(--blue-tint); color: var(--blue); padding: 1px 5px; border-radius: 4px; font-family: var(--font-mono); font-size: 12px; }
         .follow-up-turn { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--panel-border); }
         .follow-up-form { display: flex; align-items: flex-end; gap: 12px; margin-top: 16px; }
         .follow-up-form label { flex: 1; margin-bottom: 0; }

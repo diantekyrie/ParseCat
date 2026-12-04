@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParseCat Brand System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  friendly engineer: warm, plain-spoken, precise; never cute at the expense of a fact
+   IDEA   a "brands with taste" spec card: the one-page sheet a studio pins up before building
+   PICTURE the ParseCat mark: a cat head whose whiskers are parsed log lines
+   COLOUR Milk ground, Midnight ink, Tabby orange as the one loud field, Catnip teal = verified
+   TYPE   Plus Jakarta Sans display, Inter UI, JetBrains Mono for logs and meta
+   LAYOUT single 600px column of stacked spec cards, as in the reference set */
+:root{color-scheme:light;
+  --milk:#FAF8F4;--paper:#FFFFFF;--oat:#F1EDE5;--line:#E6E1D7;
+  --ink:#15171E;--ink-2:#4A4E59;--ink-3:#6E7280;
+  --tabby:#F07F2E;--tabby-deep:#A84B0C;--tabby-tint:#FFF1E6;
+  --catnip:#14866A;--midnight:#15171E;--midnight-2:#1E2129}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#ECE8DF;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.sheet{max-width:600px;margin:clamp(12px,4vw,40px) auto;background:var(--milk);border-radius:20px;padding:28px 28px 34px;display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 0 rgba(21,23,30,.04),0 18px 50px -24px rgba(21,23,30,.25)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px 26px}
+.meta{display:flex;justify-content:space-between;gap:12px;font:500 11.5px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:20px}
+.mono{font-family:"JetBrains Mono",monospace}
+
+/* header */
+.hero{background:var(--midnight);border-color:var(--midnight);color:var(--milk);padding:26px 28px 30px}
+.hero .meta{color:#A9ADB8}
+.hero-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.wordmark{font:800 clamp(44px,11vw,64px)/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.045em;margin:0}
+.wordmark span{color:var(--tabby)}
+.mark{width:76px;height:76px;flex:none}
+
+/* brandmark surfaces */
+.surfaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.surface{border-radius:12px;padding:20px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;font:500 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.16em}
+.surface svg{width:44px;height:44px}
+.s-milk{background:var(--oat);color:var(--ink-2)}
+.s-tabby{background:var(--tabby);color:var(--ink)}
+.s-night{background:var(--midnight);color:#C9CCD4}
+
+/* colour */
+.ratio{display:flex;height:14px;border-radius:99px;overflow:hidden;border:1px solid var(--line);margin-bottom:16px}
+.ratio i{display:block}
+.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sw{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sw-top{height:58px;padding:11px 12px;display:flex;justify-content:space-between;align-items:flex-start;font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:.08em}
+.sw-top b{font-weight:500;font-size:10px;padding:3px 6px;border-radius:5px;background:rgba(0,0,0,.08)}
+.sw-bot{display:flex;justify-content:space-between;padding:10px 12px;font:12px/1 "JetBrains Mono",monospace;color:var(--ink-2)}
+.sw-bot strong{color:var(--ink);font-weight:500}
+
+/* type */
+.tr{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.meta+.tr{border-top:0;padding-top:0}
+.tr small{font:11.5px/1.5 "JetBrains Mono",monospace;color:var(--ink-3);text-align:right;flex:none}
+.t1{font:800 clamp(36px,9vw,52px)/1.05 "Plus Jakarta Sans",sans-serif;letter-spacing:-.035em}
+.t2{font:700 24px/1.2 "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}
+.t3{font:400 16px/1.55 Inter,sans-serif;color:var(--ink-2)}
+.t4{font:500 12.5px/1 "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--tabby-deep)}
+
+/* primitives */
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.btn{height:46px;border-radius:10px;font:600 15px/1 Inter,sans-serif;display:grid;place-items:center;border:1px solid transparent}
+.b-primary{background:var(--tabby);color:var(--ink);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.b-dark{background:var(--midnight);color:#fff}
+.b-ghost{background:var(--paper);border-color:#D6D0C4;color:var(--ink)}
+.radii{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.rad{border:1px solid var(--line);background:var(--milk);border-radius:12px;padding:16px 6px 12px;text-align:center}
+.rad i{display:block;width:46px;height:46px;margin:0 auto 10px;background:var(--tabby-tint);border-top:3px solid var(--tabby);border-left:3px solid var(--tabby)}
+.rad b{display:block;font:500 12.5px/1.2 "JetBrains Mono",monospace}
+.rad span{font:11px/1.4 "JetBrains Mono",monospace;color:var(--ink-3)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:7px 14px;font:600 13.5px/1 Inter,sans-serif;border:1px solid transparent}
+.c1{background:var(--tabby-tint);color:var(--tabby-deep);border-color:#F8D6BC}
+.c2{background:var(--midnight);color:#fff}
+.c3{background:#E3F3EE;color:var(--catnip);border-color:#C3E5DA}
+
+/* spacing */
+.space{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;height:118px}
+.sp{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px}
+.sp i{display:block;width:100%;border-radius:6px;background:var(--tabby-tint);border:1px solid #F3CDAF}
+.sp span{font:12px/1 "JetBrains Mono",monospace;color:var(--ink-3)}
+.sp.on i{background:var(--tabby);border-color:var(--tabby)}
+.sp.on span{color:var(--tabby-deep);font-weight:700}
+
+/* dna */
+.dna{display:flex;flex-direction:column;gap:14px}
+.dr{display:grid;grid-template-columns:96px minmax(0,1fr) 96px;align-items:center;gap:14px;font:13px/1 "JetBrains Mono",monospace;color:var(--ink-3)}
+.dr span:last-child{text-align:right}
+.dr .on{color:var(--ink);font-weight:700}
+.track{position:relative;height:6px;border-radius:9px;background:var(--oat)}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--ink)}
+.track i::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--tabby);border:2.5px solid var(--paper);box-shadow:0 0 0 1px var(--tabby)}
+
+.foot{display:flex;justify-content:space-between;padding:8px 6px 0;font-size:13px}
+.foot b{font-weight:700}
+.foot span{font:12px/1 "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--ink-3)}
+.note{max-width:600px;margin:0 auto 32px;padding:0 20px;font-size:13px;color:var(--ink-3);text-align:center}
+
+@media(max-width:520px){
+  .sheet{padding:16px 14px 22px;border-radius:0;margin:0}
+  .card{padding:18px 16px}
+  .surfaces,.btns{gap:8px}
+  .radii{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dr{grid-template-columns:72px minmax(0,1fr) 78px;font-size:12px;gap:10px}
+  .tr{flex-wrap:wrap}
+  .tr small{text-align:left}
+  .sw-bot{flex-direction:column;gap:6px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- The mark: a cat head; the whiskers are three parsed log lines per side -->
+    <symbol id="pc" viewBox="0 0 64 64">
+      <path fill="var(--head)" d="M12 8 L26 20 H38 L52 8 C55 6 57 8 57 11 V36 C57 50 46 58 32 58 C18 58 7 50 7 36 V11 C7 8 9 6 12 8 Z"/>
+      <rect x="20" y="33" width="7" height="3.2" rx="1.6" fill="var(--eye)"/>
+      <rect x="37" y="33" width="7" height="3.2" rx="1.6" fill="var(--eye)"/>
+      <path d="M29.5 42 h5 l-2.5 3 z" fill="var(--eye)"/>
+      <g stroke="var(--whisk)" stroke-width="2.4" stroke-linecap="round">
+        <path d="M0 38 h11 M2 44 h9 M4 50 h7"/>
+        <path d="M53 38 h11 M53 44 h9 M53 50 h7"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="sheet">
+  <section class="card hero">
+    <div class="meta"><span>Brand system</span><span>parsecat.app</span></div>
+    <div class="hero-row">
+      <h1 class="wordmark">Parse<span>Cat</span></h1>
+      <svg class="mark" style="--head:#FAF8F4;--eye:#15171E;--whisk:#F07F2E" role="img" aria-label="ParseCat mark"><use href="#pc"/></svg>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="meta"><span>Brandmark surfaces</span><span>3 modes</span></div>
+    <div class="surfaces">
+      <div class="surface s-milk"><svg style="--head:#15171E;--eye:#FAF8F4;--whisk:#F07F2E"><use href="#pc"/></svg>MILK</div>
+      <div class="surface s-tabby"><svg style="--head:#15171E;--eye:#F07F2E;--whisk:#15171E"><use href="#pc"/></svg>TABBY</div>
+      <div class="surface s-night"><svg style="--head:#FAF8F4;--eye:#15171E;--whisk:#F07F2E"><use href="#pc"/></svg>MIDNIGHT</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="meta"><span>Color system</span><span>Ratio 60 · 22 · 12 · 6</span></div>
+    <div class="ratio" aria-label="Colour ratio 60 Milk, 22 Midnight, 12 Tabby, 6 Catnip">
+      <i style="flex:60;background:var(--milk)"></i><i style="flex:22;background:var(--midnight)"></i><i style="flex:12;background:var(--tabby)"></i><i style="flex:6;background:var(--catnip)"></i>
+    </div>
+    <div class="swatches">
+      <div class="sw"><div class="sw-top" style="background:var(--milk);color:var(--ink)">CANVAS<b>BG-0</b></div><div class="sw-bot"><span>Milk</span><strong>#FAF8F4</strong></div></div>
+      <div class="sw"><div class="sw-top" style="background:var(--midnight);color:#fff">INK<b style="background:rgba(255,255,255,.14)">AAA</b></div><div class="sw-bot"><span>Midnight</span><strong>#15171E</strong></div></div>
+      <div class="sw"><div class="sw-top" style="background:var(--tabby);color:var(--ink)">ACCENT<b>AAA · INK</b></div><div class="sw-bot"><span>Tabby</span><strong>#F07F2E</strong></div></div>
+      <div class="sw"><div class="sw-top" style="background:var(--catnip);color:#fff">VERIFIED<b style="background:rgba(255,255,255,.16)">AA</b></div><div class="sw-bot"><span>Catnip</span><strong>#14866A</strong></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="meta"><span>Type scale</span><span>Jakarta + Inter + JB Mono</span></div>
+    <div class="tr"><span class="t1">Display H1</span><small>52px / 800<br>-0.035em</small></div>
+    <div class="tr"><span class="t2">Section Heading</span><small>24px / 700<br>-0.02em</small></div>
+    <div class="tr"><span class="t3">Interface Body · Inter</span><small>15px / 400<br>1.55 lh</small></div>
+    <div class="tr"><span class="t4">LOGCAT · 0123456789</span><small>12px / 500<br>Evidence</small></div>
+  </section>
+
+  <section class="card">
+    <div class="meta"><span>UI primitives</span><span>Radius &amp; controls</span></div>
+    <div class="btns">
+      <div class="btn b-primary">Scan</div>
+      <div class="btn b-dark">Ask</div>
+      <div class="btn b-ghost">Export</div>
+    </div>
+    <div class="radii">
+      <div class="rad"><i style="border-top-left-radius:6px"></i><b>6px</b><span>Badge</span></div>
+      <div class="rad"><i style="border-top-left-radius:10px"></i><b>10px</b><span>Button</span></div>
+      <div class="rad"><i style="border-top-left-radius:14px"></i><b>14px</b><span>Panel</span></div>
+      <div class="rad"><i style="border-top-left-radius:46px"></i><b>999px</b><span>Pill</span></div>
+    </div>
+    <div class="chips">
+      <span class="chip c1">Facts First</span>
+      <span class="chip c2">Cites Every Line</span>
+      <span class="chip c3">Verified · Catnip</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="meta"><span>Spacing scale</span><span>Base 4px</span></div>
+    <div class="space">
+      <div class="sp"><i style="height:8px"></i><span>4</span></div>
+      <div class="sp"><i style="height:16px"></i><span>8</span></div>
+      <div class="sp"><i style="height:30px"></i><span>12</span></div>
+      <div class="sp on"><i style="height:44px"></i><span>16</span></div>
+      <div class="sp"><i style="height:62px"></i><span>24</span></div>
+      <div class="sp"><i style="height:82px"></i><span>32</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="meta"><span>Brand DNA</span><span>Visual profile</span></div>
+    <div class="dna">
+      <div class="dr"><span class="on">Quiet</span><div class="track"><i style="width:30%"></i></div><span>Loud</span></div>
+      <div class="dr"><span>Playful</span><div class="track"><i style="width:66%"></i></div><span class="on">Engineered</span></div>
+      <div class="dr"><span>Dark</span><div class="track"><i style="width:72%"></i></div><span class="on">Light</span></div>
+      <div class="dr"><span class="on">Soft</span><div class="track"><i style="width:38%"></i></div><span>Sharp</span></div>
+    </div>
+  </section>
+
+  <footer class="foot"><b>brands with taste</b><span>PARSECAT</span></footer>
+</main>
+<p class="note">Working brand sheet for the ParseCat frontend. The tokens live in <span class="mono">frontend/src/theme.css</span>.</p>
+</body>
+</html>

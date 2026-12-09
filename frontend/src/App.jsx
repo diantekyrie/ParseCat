@@ -15,6 +15,7 @@ import DiagnosisStory, { IdentityStrip } from "./DiagnosisStory";
 import { getAuthHeader, logoutSession, notifyUnauthorized, refreshAccessToken } from "./authSession.js";
 import HowToCapturePanel from "./HowToCapturePanel";
 import { providerOptionDisabled, providerOptionLabel } from "./providerOptions.js";
+import { byokWasSent } from "./byokRequestState.js";
 
 const SEVERITY_COLOR = { critical: "var(--red)", warning: "var(--amber)", info: "var(--blue)" };
 const CONFIDENCE_COLOR = { HIGH: "var(--green)", MEDIUM: "var(--amber)", LOW: "var(--orange)", UNCONFIRMED: "var(--muted)" };
@@ -803,6 +804,14 @@ export default function App() {
       if (draft.model.trim()) form.append("byok_model", draft.model.trim());
     }
   }
+  // Whether THIS request actually used a BYOK key -- see byokRequestState.js
+  // for the full rationale (this replaces the old single-draft `byokApiKey`
+  // state, whose removal left 5 call sites below referencing it directly
+  // and crashing every Diagnose/Scan with a ReferenceError; Cat QA
+  // regression on #123).
+  function wasByokUsed() {
+    return byokWasSent(provider, BYOK_PROVIDER_ID_SET, byokDrafts, byokStatus);
+  }
   // Whether THIS deployment allows BYOK at all (PARSECAT_ALLOW_BYOK) --
   // see the fetch below and app/llm/__init__.py byok_allowed(). Starts
   // false (hidden) until the check resolves, same as a closed gate.
@@ -1058,7 +1067,7 @@ export default function App() {
       const data = await api(`/captures/${captureId}/scan`, { method: "POST", body: form });
       // byok_sent is a boolean only (never the key) -- lets the narrated-by
       // label refuse to claim Stub for a BYOK request (#84).
-      setScanByCapture((prev) => ({ ...prev, [captureId]: { ...data, byok_sent: Boolean(byokApiKey.trim()) } }));
+      setScanByCapture((prev) => ({ ...prev, [captureId]: { ...data, byok_sent: wasByokUsed() } }));
     } catch (err) {
       setError(String(err));
     } finally {
@@ -1079,7 +1088,7 @@ export default function App() {
       if (provider) form.append("provider", provider);
       appendByokFields(form);
       const data = await api(`/captures/${captureId}/diagnose`, { method: "POST", body: form });
-      setDiagnosisByCapture((prev) => ({ ...prev, [captureId]: { ...data, byok_sent: Boolean(byokApiKey.trim()) } }));
+      setDiagnosisByCapture((prev) => ({ ...prev, [captureId]: { ...data, byok_sent: wasByokUsed() } }));
       setFollowUpQuestion("");
     } catch (err) {
       setError(String(err));
@@ -1124,7 +1133,7 @@ export default function App() {
               ...(existing.followUps || []),
               { question: askedQuestion, report: data.report, llm_error: data.llm_error,
                 provider: data.provider, narrated_by: data.narrated_by,
-                byok_sent: Boolean(byokApiKey.trim()), bundle: data.bundle },
+                byok_sent: wasByokUsed(), bundle: data.bundle },
             ],
           },
         };
@@ -1152,7 +1161,7 @@ export default function App() {
         `/investigations/${encodeURIComponent(investigationLabel.trim())}/diagnose`,
         { method: "POST", body: form },
       );
-      setInvDiagnosis({ ...data, byok_sent: Boolean(byokApiKey.trim()) });
+      setInvDiagnosis({ ...data, byok_sent: wasByokUsed() });
       setInvFollowUpQuestion("");
     } catch (err) {
       setError(String(err));
@@ -1185,7 +1194,7 @@ export default function App() {
           ...(existing.followUps || []),
           { question: askedQuestion, report: data.report, llm_error: data.llm_error,
             provider: data.provider, narrated_by: data.narrated_by,
-            byok_sent: Boolean(byokApiKey.trim()), bundle: data.bundle },
+            byok_sent: wasByokUsed(), bundle: data.bundle },
         ],
       } : existing));
       setInvFollowUpQuestion("");

@@ -11,7 +11,10 @@
  * Light is the default. Dark follows the OS unless the user picked a theme
  * with the topbar toggle, which sets data-theme on <html>.
  *
- * Every text token below is >= 4.5:1 on its own --panel and --inset.
+ * Every text token below is >= 4.5:1 on its own --panel, --inset and
+ * --inset-2 (the latter covers cited-timeline rows and .history -- see
+ * --muted below, fixed from #6b6f78 after Arch's review on #126 found
+ * 4.31:1 against --inset-2, just under AA).
  * Badges are semantic fills with --badge-ink text, also >= 4.5:1.
  */
 :root,
@@ -28,7 +31,7 @@
 
   /* text */
   --text: #15171e;          /* Midnight */
-  --muted: #6b6f78;
+  --muted: #636770;
 
   /* brand */
   --accent: #f07f2e;        /* Tabby: brand mark only, not controls */

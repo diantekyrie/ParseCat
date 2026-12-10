@@ -46,8 +46,14 @@ const THEME_CYCLE = { system: "light", light: "dark", dark: "system" };
 // "system" leaves data-theme unset so theme.css follows prefers-color-scheme.
 function ThemeToggle() {
   const [theme, setTheme] = useState(() => {
+    // Only trust a literal "light"/"dark" from storage, same check
+    // index.html's pre-paint script makes -- anything else (unset,
+    // corrupted, or an older/newer build's different vocabulary) falls
+    // back to "system" instead of being set as data-theme verbatim
+    // (Arch review on #126).
     try {
-      return localStorage.getItem(THEME_KEY) || "system";
+      const stored = localStorage.getItem(THEME_KEY);
+      return stored === "light" || stored === "dark" ? stored : "system";
     } catch {
       return "system";
     }

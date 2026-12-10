@@ -1,0 +1,153 @@
+/*
+ * ParseCat theme tokens: the source of truth for the brand sheet in
+ * docs/brand/parsecat-brand-system.html.
+ *
+ * Milk (canvas) · Midnight (ink) · Tabby (brand mark) · Catnip (verified).
+ *
+ * Notion-style restraint: actions are Midnight (inverted in dark mode),
+ * focus uses the link blue, and Tabby is kept to the logo and brand moments
+ * so it never competes with the orange/amber/red severity colours.
+ *
+ * Light is the default. Dark follows the OS unless the user picked a theme
+ * with the topbar toggle, which sets data-theme on <html>.
+ *
+ * Every text token below is >= 4.5:1 on its own --panel, --inset and
+ * --inset-2 (the latter covers cited-timeline rows and .history -- see
+ * --muted below, fixed from #6b6f78 after Arch's review on #126 found
+ * 4.31:1 against --inset-2, just under AA).
+ * Badges are semantic fills with --badge-ink text, also >= 4.5:1.
+ */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg: #faf8f4;            /* Milk */
+  --panel: #ffffff;
+  --panel-border: #e6e1d7;
+  --inset: #f6f3ed;         /* inputs, wells, list rows */
+  --inset-2: #f1ede5;       /* nested cards inside wells (Oat) */
+  --hairline: #ece7de;      /* table rules, dashed dividers */
+
+  /* text */
+  --text: #15171e;          /* Midnight */
+  --muted: #636770;
+
+  /* brand */
+  --accent: #f07f2e;        /* Tabby: brand mark only, not controls */
+  --accent-dark: #dc6c1c;
+  --accent-text: #a84b0c;   /* Tabby as readable text */
+  --accent-tint: #fff1e6;
+  --on-accent: #15171e;
+
+  /* semantic (text-safe on panel) */
+  --green: #12795f;         /* Catnip */
+  --amber: #a35f00;
+  --red: #ce2c31;
+  --orange: #c2410c;
+  --blue: #3451c7;
+  --neutral-fill: #6b6f78;
+  --badge-ink: #ffffff;
+  --amber-tint: #fff7e6;
+  --blue-tint: #eef1fd;
+
+  /* controls */
+  --btn-primary: #15171e;
+  --btn-primary-text: #ffffff;
+  --btn-primary-hover: #2a2d36;
+  --btn-2: #ffffff;
+  --btn-2-text: #15171e;
+  --btn-2-hover: #f1ede5;
+  --focus: #3451c7;
+  --focus-tint: #dfe5fb;
+  --selected: #f1ede5;
+  --selected-border: #15171e;
+  --shadow: 0 1px 0 rgba(21, 23, 30, 0.03), 0 8px 24px -18px rgba(21, 23, 30, 0.25);
+
+  /* type */
+  --font-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --font-ui: Inter, -apple-system, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* radius */
+  --r-badge: 6px;
+  --r-btn: 10px;
+  --r-panel: 14px;
+  --r-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #12141a;
+    --panel: #1b1e26;
+    --panel-border: #2a2e39;
+    --inset: #161920;
+    --inset-2: #1f232c;
+    --hairline: #262a34;
+    --text: #ecedf0;
+    --muted: #8d93a1;
+    --accent: #f07f2e;
+    --accent-dark: #ff9a52;
+    --accent-text: #ff9a52;
+    --accent-tint: #2a1d12;
+    --on-accent: #15171e;
+    --green: #3cc79a;
+    --amber: #e5b33c;
+    --red: #f2555a;
+    --orange: #f08a4b;
+    --blue: #6e8bff;
+    --neutral-fill: #8d93a1;
+    --badge-ink: #12141a;
+    --amber-tint: #211b0e;
+    --blue-tint: #1c2233;
+    --btn-primary: #ecedf0;
+    --btn-primary-text: #15171e;
+    --btn-primary-hover: #ffffff;
+    --btn-2: #1f232c;
+    --btn-2-text: #ecedf0;
+    --btn-2-hover: #2a2e39;
+    --focus: #6e8bff;
+    --focus-tint: #1c2233;
+    --selected: #232731;
+    --selected-border: #ecedf0;
+    --shadow: none;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12141a;
+  --panel: #1b1e26;
+  --panel-border: #2a2e39;
+  --inset: #161920;
+  --inset-2: #1f232c;
+  --hairline: #262a34;
+  --text: #ecedf0;
+  --muted: #8d93a1;
+  --accent: #f07f2e;
+  --accent-dark: #ff9a52;
+  --accent-text: #ff9a52;
+  --accent-tint: #2a1d12;
+  --on-accent: #15171e;
+  --green: #3cc79a;
+  --amber: #e5b33c;
+  --red: #f2555a;
+  --orange: #f08a4b;
+  --blue: #6e8bff;
+  --neutral-fill: #8d93a1;
+  --badge-ink: #12141a;
+  --amber-tint: #211b0e;
+  --blue-tint: #1c2233;
+  --btn-primary: #ecedf0;
+  --btn-primary-text: #15171e;
+  --btn-primary-hover: #ffffff;
+  --btn-2: #1f232c;
+  --btn-2-text: #ecedf0;
+  --btn-2-hover: #2a2e39;
+  --focus: #6e8bff;
+  --focus-tint: #1c2233;
+  --selected: #232731;
+  --selected-border: #ecedf0;
+  --shadow: none;
+}

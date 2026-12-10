@@ -2138,6 +2138,15 @@ export default function App() {
         * { box-sizing: border-box; }
         :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
         input:focus, textarea:focus, select:focus { border-color: var(--focus); outline: none; box-shadow: 0 0 0 3px var(--focus-tint); }
+        /* input[type=file] has no visible border to carry --focus-tint's box-shadow,
+           and its native "Choose Files" button is a shadow-DOM sub-control the
+           shadow doesn't reliably wrap -- it was relying on the browser's own
+           outline, which the rule above suppresses (outline: none) for every
+           input including this one. In dark mode --focus-tint (#1c2233) is also
+           too close to the surrounding panel colors to read even where the
+           shadow does show. Restore the same solid outline every other focusable
+           element gets instead (Cat QA regression on #126). */
+        input[type="file"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: none; }
         body { margin: 0; background: var(--bg); }
         .app { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
         .topbar { padding: 16px 28px; border-bottom: 1px solid var(--panel-border); display: flex; align-items: center; gap: 14px; background: var(--panel); }

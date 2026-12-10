@@ -11,7 +11,7 @@
 /* VOICE  friendly engineer: warm, plain-spoken, precise; never cute at the expense of a fact
    IDEA   a "brands with taste" spec card: the one-page sheet a studio pins up before building
    PICTURE the ParseCat mark: a cat head whose whiskers are parsed log lines
-   COLOUR Milk ground, Midnight ink, Tabby orange as the one loud field, Catnip teal = verified
+   COLOUR Milk ground, Midnight ink and actions, Tabby kept to the mark, Catnip teal = verified
    TYPE   Plus Jakarta Sans display, Inter UI, JetBrains Mono for logs and meta
    LAYOUT single 600px column of stacked spec cards, as in the reference set */
 :root{color-scheme:light;
@@ -67,9 +67,10 @@ body{margin:0;background:#ECE8DF;color:var(--ink);font:15px/1.5 Inter,system-ui,
 .b-primary{background:var(--tabby);color:var(--ink);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
 .b-dark{background:var(--midnight);color:#fff}
 .b-ghost{background:var(--paper);border-color:#D6D0C4;color:var(--ink)}
+.b-link{background:#EEF1FD;color:#3451C7}
 .radii{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .rad{border:1px solid var(--line);background:var(--milk);border-radius:12px;padding:16px 6px 12px;text-align:center}
-.rad i{display:block;width:46px;height:46px;margin:0 auto 10px;background:var(--tabby-tint);border-top:3px solid var(--tabby);border-left:3px solid var(--tabby)}
+.rad i{display:block;width:46px;height:46px;margin:0 auto 10px;background:var(--oat);border-top:3px solid var(--ink);border-left:3px solid var(--ink)}
 .rad b{display:block;font:500 12.5px/1.2 "JetBrains Mono",monospace}
 .rad span{font:11px/1.4 "JetBrains Mono",monospace;color:var(--ink-3)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -77,14 +78,15 @@ body{margin:0;background:#ECE8DF;color:var(--ink);font:15px/1.5 Inter,system-ui,
 .c1{background:var(--tabby-tint);color:var(--tabby-deep);border-color:#F8D6BC}
 .c2{background:var(--midnight);color:#fff}
 .c3{background:#E3F3EE;color:var(--catnip);border-color:#C3E5DA}
+.c4{background:var(--oat);color:var(--ink-2)}
 
 /* spacing */
 .space{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;height:118px}
 .sp{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px}
-.sp i{display:block;width:100%;border-radius:6px;background:var(--tabby-tint);border:1px solid #F3CDAF}
+.sp i{display:block;width:100%;border-radius:6px;background:var(--oat);border:1px solid var(--line)}
 .sp span{font:12px/1 "JetBrains Mono",monospace;color:var(--ink-3)}
-.sp.on i{background:var(--tabby);border-color:var(--tabby)}
-.sp.on span{color:var(--tabby-deep);font-weight:700}
+.sp.on i{background:var(--midnight);border-color:var(--midnight)}
+.sp.on span{color:var(--ink);font-weight:700}
 
 /* dna */
 .dna{display:flex;flex-direction:column;gap:14px}
@@ -148,14 +150,14 @@ body{margin:0;background:#ECE8DF;color:var(--ink);font:15px/1.5 Inter,system-ui,
   </section>
 
   <section class="card">
-    <div class="meta"><span>Color system</span><span>Ratio 60 · 22 · 12 · 6</span></div>
-    <div class="ratio" aria-label="Colour ratio 60 Milk, 22 Midnight, 12 Tabby, 6 Catnip">
-      <i style="flex:60;background:var(--milk)"></i><i style="flex:22;background:var(--midnight)"></i><i style="flex:12;background:var(--tabby)"></i><i style="flex:6;background:var(--catnip)"></i>
+    <div class="meta"><span>Color system</span><span>Ratio 66 · 24 · 6 · 4</span></div>
+    <div class="ratio" aria-label="Colour ratio 66 Milk, 24 Midnight, 6 Tabby, 4 Catnip">
+      <i style="flex:66;background:var(--milk)"></i><i style="flex:24;background:var(--midnight)"></i><i style="flex:6;background:var(--tabby)"></i><i style="flex:4;background:var(--catnip)"></i>
     </div>
     <div class="swatches">
       <div class="sw"><div class="sw-top" style="background:var(--milk);color:var(--ink)">CANVAS<b>BG-0</b></div><div class="sw-bot"><span>Milk</span><strong>#FAF8F4</strong></div></div>
       <div class="sw"><div class="sw-top" style="background:var(--midnight);color:#fff">INK<b style="background:rgba(255,255,255,.14)">AAA</b></div><div class="sw-bot"><span>Midnight</span><strong>#15171E</strong></div></div>
-      <div class="sw"><div class="sw-top" style="background:var(--tabby);color:var(--ink)">ACCENT<b>AAA · INK</b></div><div class="sw-bot"><span>Tabby</span><strong>#F07F2E</strong></div></div>
+      <div class="sw"><div class="sw-top" style="background:var(--tabby);color:var(--ink)">MARK<b>LOGO ONLY</b></div><div class="sw-bot"><span>Tabby</span><strong>#F07F2E</strong></div></div>
       <div class="sw"><div class="sw-top" style="background:var(--catnip);color:#fff">VERIFIED<b style="background:rgba(255,255,255,.16)">AA</b></div><div class="sw-bot"><span>Catnip</span><strong>#14866A</strong></div></div>
     </div>
   </section>
@@ -171,9 +173,9 @@ body{margin:0;background:#ECE8DF;color:var(--ink);font:15px/1.5 Inter,system-ui,
   <section class="card">
     <div class="meta"><span>UI primitives</span><span>Radius &amp; controls</span></div>
     <div class="btns">
-      <div class="btn b-primary">Scan</div>
-      <div class="btn b-dark">Ask</div>
+      <div class="btn b-dark">Scan</div>
       <div class="btn b-ghost">Export</div>
+      <div class="btn b-link">Ask a question</div>
     </div>
     <div class="radii">
       <div class="rad"><i style="border-top-left-radius:6px"></i><b>6px</b><span>Badge</span></div>
@@ -182,9 +184,10 @@ body{margin:0;background:#ECE8DF;color:var(--ink);font:15px/1.5 Inter,system-ui,
       <div class="rad"><i style="border-top-left-radius:46px"></i><b>999px</b><span>Pill</span></div>
     </div>
     <div class="chips">
-      <span class="chip c1">Facts First</span>
-      <span class="chip c2">Cites Every Line</span>
+      <span class="chip c2">Facts First</span>
+      <span class="chip c1">Tabby = Brand Only</span>
       <span class="chip c3">Verified · Catnip</span>
+      <span class="chip c4">Severity Owns Color</span>
     </div>
   </section>
 
@@ -203,9 +206,9 @@ body{margin:0;background:#ECE8DF;color:var(--ink);font:15px/1.5 Inter,system-ui,
   <section class="card">
     <div class="meta"><span>Brand DNA</span><span>Visual profile</span></div>
     <div class="dna">
-      <div class="dr"><span class="on">Quiet</span><div class="track"><i style="width:30%"></i></div><span>Loud</span></div>
-      <div class="dr"><span>Playful</span><div class="track"><i style="width:66%"></i></div><span class="on">Engineered</span></div>
-      <div class="dr"><span>Dark</span><div class="track"><i style="width:72%"></i></div><span class="on">Light</span></div>
+      <div class="dr"><span class="on">Quiet</span><div class="track"><i style="width:20%"></i></div><span>Loud</span></div>
+      <div class="dr"><span class="on">Minimal</span><div class="track"><i style="width:30%"></i></div><span>Dense</span></div>
+      <div class="dr"><span>Dark</span><div class="track"><i style="width:82%"></i></div><span class="on">Light</span></div>
       <div class="dr"><span class="on">Soft</span><div class="track"><i style="width:38%"></i></div><span>Sharp</span></div>
     </div>
   </section>

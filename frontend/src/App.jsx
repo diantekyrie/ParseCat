@@ -2130,8 +2130,8 @@ export default function App() {
 
       <style>{`
         * { box-sizing: border-box; }
-        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-        input:focus, textarea:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-tint); }
+        :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+        input:focus, textarea:focus, select:focus { border-color: var(--focus); outline: none; box-shadow: 0 0 0 3px var(--focus-tint); }
         body { margin: 0; background: var(--bg); }
         .app { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
         .topbar { padding: 16px 28px; border-bottom: 1px solid var(--panel-border); display: flex; align-items: center; gap: 14px; background: var(--panel); }
@@ -2179,13 +2179,13 @@ export default function App() {
         .inline-label { margin-bottom: 0; flex: 0 0 auto; }
         .inline-label select { display: block; }
         button {
-          padding: 9px 18px; border-radius: var(--r-btn); border: none; background: var(--accent); color: var(--on-accent);
-          cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13.5px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+          padding: 9px 18px; border-radius: var(--r-btn); border: none; background: var(--btn-primary); color: var(--btn-primary-text);
+          cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13.5px; box-shadow: none;
         }
-        button:hover:not(:disabled) { background: var(--accent-dark); }
+        button:hover:not(:disabled) { background: var(--btn-primary-hover); }
         .tab, .scope-toggle button, .how-to-capture-toggle, .theme-toggle { box-shadow: none; }
         button:disabled { opacity: 0.4; cursor: not-allowed; }
-        .secondary-btn { margin-bottom: 10px; background: var(--btn-2); color: var(--btn-2-text); box-shadow: none; }
+        .secondary-btn { margin-bottom: 10px; background: var(--btn-2); color: var(--btn-2-text); box-shadow: inset 0 0 0 1px var(--panel-border); }
         .secondary-btn:hover:not(:disabled) { background: var(--btn-2-hover); }
         .error { color: var(--red); padding: 12px; border: 1px solid var(--red); border-radius: 6px; white-space: pre-wrap; font-size: 13px; }
         .muted { color: var(--muted); }
@@ -2195,18 +2195,18 @@ export default function App() {
         .capture-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
         .capture-list li { padding: 8px 10px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; border-left: 3px solid transparent; }
         .capture-list li:hover { background: var(--inset); }
-        .capture-list li.active { border-color: var(--accent); background: var(--accent-tint); }
+        .capture-list li.active { border-color: var(--selected-border); background: var(--selected); }
         .capture-list li.has-findings { border-left-color: var(--red); }
         .cap-name { font-size: 13px; display: flex; align-items: center; gap: 6px; }
         .sev-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
 
-        .ask-hero { border-color: var(--accent); }
+        .ask-hero { border-color: var(--panel-border); }
         .ask-hero-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
         .ask-hero-head h2 { margin-bottom: 0; }
         .scope-toggle { display: flex; gap: 4px; background: var(--inset); border: 1px solid var(--panel-border); border-radius: 8px; padding: 3px; }
         .scope-toggle button { background: transparent; color: var(--muted); padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 6px; }
         .scope-toggle button:hover:not(:disabled) { background: transparent; color: var(--text); }
-        .scope-toggle button.active { background: var(--accent); color: var(--on-accent); }
+        .scope-toggle button.active { background: var(--btn-primary); color: var(--btn-primary-text); }
         .severity-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
         .scan-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
         .finding-tally { display: flex; gap: 16px; margin-bottom: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -2274,7 +2274,7 @@ export default function App() {
         .tabbar { display: flex; gap: 2px; border-bottom: 1px solid var(--panel-border); position: sticky; top: 0; z-index: 2; background: var(--bg); padding-top: 2px; }
         .tab { background: transparent; color: var(--muted); border: none; border-radius: 8px 8px 0 0; padding: 9px 16px; font-size: 13px; font-weight: 600; }
         .tab:hover:not(:disabled) { background: var(--panel); color: var(--text); }
-        .tab.active { background: var(--panel); color: var(--accent-text); border: 1px solid var(--panel-border); border-bottom-color: var(--panel); position: relative; top: 1px; }
+        .tab.active { background: var(--panel); color: var(--text); border: 1px solid var(--panel-border); border-bottom-color: var(--panel); position: relative; top: 1px; }
 
         .triage-panel { position: sticky; top: 0; z-index: 2; }
         .triage-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 10px; }
@@ -2328,7 +2328,7 @@ export default function App() {
           background: transparent; border: 0; color: var(--text); font: inherit; font-weight: 600;
           cursor: pointer; padding: 0; text-align: left;
         }
-        /* Scoped override (like .scope-toggle): the global button:hover rule (0,2,1) otherwise paints --accent-dark behind blue text (#91). */
+        /* Scoped override (like .scope-toggle): the global button:hover rule (0,2,1) otherwise paints --btn-primary-hover behind blue text (#91). */
         .how-to-capture-toggle:hover:not(:disabled) { background: transparent; color: var(--blue); }
         .how-to-capture-chevron { color: var(--muted); font-weight: 400; }
         .how-to-capture-body { margin-top: 10px; }
@@ -2344,7 +2344,7 @@ export default function App() {
         .device-badge { background: var(--blue); color: var(--badge-ink); }
         .history { margin-top: 8px; font-size: 12px; background: var(--inset-2); padding: 8px; border-radius: 6px; color: var(--muted); }
         .report { background: var(--inset); padding: 14px 16px; border-radius: 6px; font-size: 13px; max-height: 480px; overflow: auto; border: 1px solid var(--panel-border); line-height: 1.55; }
-        .report-heading { margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent-text); }
+        .report-heading { margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text); }
         .report-heading:first-child { margin-top: 0; }
         .report-para { margin: 0 0 10px; color: var(--text); }
         .report-list { margin: 0 0 10px; padding-left: 20px; }

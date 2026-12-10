@@ -2,7 +2,12 @@
  * ParseCat theme tokens: the source of truth for the brand sheet in
  * docs/brand/parsecat-brand-system.html.
  *
- * Milk (canvas) · Midnight (ink) · Tabby (accent) · Catnip (verified).
+ * Milk (canvas) · Midnight (ink) · Tabby (brand mark) · Catnip (verified).
+ *
+ * Notion-style restraint: actions are Midnight (inverted in dark mode),
+ * focus uses the link blue, and Tabby is kept to the logo and brand moments
+ * so it never competes with the orange/amber/red severity colours.
+ *
  * Light is the default. Dark follows the OS unless the user picked a theme
  * with the topbar toggle, which sets data-theme on <html>.
  *
@@ -26,7 +31,7 @@
   --muted: #6b6f78;
 
   /* brand */
-  --accent: #f07f2e;        /* Tabby: fills only; text on it is --on-accent */
+  --accent: #f07f2e;        /* Tabby: brand mark only, not controls */
   --accent-dark: #dc6c1c;
   --accent-text: #a84b0c;   /* Tabby as readable text */
   --accent-tint: #fff1e6;
@@ -44,9 +49,16 @@
   --blue-tint: #eef1fd;
 
   /* controls */
-  --btn-2: #15171e;
-  --btn-2-text: #ffffff;
-  --btn-2-hover: #2a2d36;
+  --btn-primary: #15171e;
+  --btn-primary-text: #ffffff;
+  --btn-primary-hover: #2a2d36;
+  --btn-2: #ffffff;
+  --btn-2-text: #15171e;
+  --btn-2-hover: #f1ede5;
+  --focus: #3451c7;
+  --focus-tint: #dfe5fb;
+  --selected: #f1ede5;
+  --selected-border: #15171e;
   --shadow: 0 1px 0 rgba(21, 23, 30, 0.03), 0 8px 24px -18px rgba(21, 23, 30, 0.25);
 
   /* type */
@@ -86,9 +98,16 @@
     --badge-ink: #12141a;
     --amber-tint: #211b0e;
     --blue-tint: #1c2233;
-    --btn-2: #2a2e39;
+    --btn-primary: #ecedf0;
+    --btn-primary-text: #15171e;
+    --btn-primary-hover: #ffffff;
+    --btn-2: #1f232c;
     --btn-2-text: #ecedf0;
-    --btn-2-hover: #353a47;
+    --btn-2-hover: #2a2e39;
+    --focus: #6e8bff;
+    --focus-tint: #1c2233;
+    --selected: #232731;
+    --selected-border: #ecedf0;
     --shadow: none;
   }
 }
@@ -117,8 +136,15 @@
   --badge-ink: #12141a;
   --amber-tint: #211b0e;
   --blue-tint: #1c2233;
-  --btn-2: #2a2e39;
+  --btn-primary: #ecedf0;
+  --btn-primary-text: #15171e;
+  --btn-primary-hover: #ffffff;
+  --btn-2: #1f232c;
   --btn-2-text: #ecedf0;
-  --btn-2-hover: #353a47;
+  --btn-2-hover: #2a2e39;
+  --focus: #6e8bff;
+  --focus-tint: #1c2233;
+  --selected: #232731;
+  --selected-border: #ecedf0;
   --shadow: none;
 }

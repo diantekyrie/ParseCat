@@ -1,4 +1,4 @@
-/** Whether a Diagnose/Scan request actually used a BYOK key (#123 regression).
+/** Whether a Diagnose/Scan request attempted to use a BYOK key (#123 regression).
  *
  * Extracted out of App.jsx so this is unit-testable under the project's
  * plain `node --test` runner, which cannot import a .jsx file directly.
@@ -13,10 +13,16 @@
  *
  * `byok_sent` is a boolean only (never the key itself) -- it exists so the
  * "Narrated by" label can refuse to claim Stub for a request that really
- * used a BYOK provider (#84). A request used BYOK when the currently
- * selected provider is BYOK-capable AND either a one-off key was typed for
- * it, or (per _resolve_byok in routes.py, which falls through to the saved
- * key when none is typed) that provider has a saved account key.
+ * attempted a BYOK provider (#84). This is "attempted", not "used": the
+ * backend can still refuse the key (get_byok_client raises when
+ * PARSECAT_ALLOW_BYOK is off, app/llm/__init__.py), so a true byok_sent
+ * doesn't prove a user key actually ran. That's the safe direction here,
+ * since byok_sent only ever suppresses the Stub label -- it never adds a
+ * claim of its own (Arch review on #123). A request attempted BYOK when
+ * the currently selected provider is BYOK-capable AND either a one-off
+ * key was typed for it, or (per _resolve_byok in routes.py, which falls
+ * through to the saved key when none is typed) that provider has a saved
+ * account key.
  */
 export function byokWasSent(provider, byokProviderIds, byokDrafts, byokStatus) {
   if (!byokProviderIds.has(provider)) return false;

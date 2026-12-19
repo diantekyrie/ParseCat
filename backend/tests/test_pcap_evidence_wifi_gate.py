@@ -90,7 +90,7 @@ def test_wifi_disconnect_question_includes_pcap_evidence(session):
 
     bundle = build_diagnosis_bundle(
         session, cap.id, device.label,
-        "Why did Wi-Fi disconnect? What was the deauth reason code?",
+        "Why did Wi-Fi disconnect? What was the deauth reason code?", None,
     )
     assert "packet_capture_summary" in bundle
     assert "packet_analysis" in bundle
@@ -110,7 +110,7 @@ def test_battery_question_excludes_pcap_evidence(session):
 
     bundle = build_diagnosis_bundle(
         session, cap.id, device.label,
-        "Why is the battery draining so fast?",
+        "Why is the battery draining so fast?", None,
     )
     assert "packet_capture_summary" not in bundle
     assert "packet_analysis" not in bundle
@@ -124,7 +124,7 @@ def test_pairing_question_still_includes_pcap_evidence(session):
 
     bundle = build_diagnosis_bundle(
         session, cap.id, device.label,
-        "Why did Bluetooth pairing fail?",
+        "Why did Bluetooth pairing fail?", None,
     )
     assert "packet_capture_summary" in bundle
     assert "packet_analysis" in bundle
@@ -138,7 +138,7 @@ def test_include_all_evidence_still_includes_pcap(session):
 
     bundle = build_diagnosis_bundle(
         session, cap.id, device.label,
-        "Full automatic scan: what problems are present on this device?",
+        "Full automatic scan: what problems are present on this device?", None,
         include_all_evidence=True,
     )
     assert "packet_capture_summary" in bundle

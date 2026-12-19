@@ -95,7 +95,7 @@ def test_empty_evidence_bundle_stays_honest():
 
 def test_diagnose_crash_question_exposes_citation_ready_verified_facts(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    result = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?")
+    result = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?", owner_user_id=None)
     bundle = result["bundle"]
     assert "verified_facts" in bundle
     assert bundle["has_verified_facts"] is True
@@ -111,10 +111,10 @@ def test_diagnose_crash_question_exposes_citation_ready_verified_facts(session):
 
 def test_diagnose_vague_followup_has_empty_verified_facts(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    first = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?")
+    first = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?", owner_user_id=None)
     followup = diagnose(
         session, capture.id, "frankel-pixel", "Should I be worried about that?",
-        history=[{"question": first["bundle"]["question"], "report": first["report"]}],
+        history=[{"question": first["bundle"]["question"], "report": first["report"]}], owner_user_id=None,
     )
     bundle = followup["bundle"]
     assert bundle["evidence_sources"] == []
@@ -125,7 +125,7 @@ def test_diagnose_vague_followup_has_empty_verified_facts(session):
 
 def test_scan_attaches_verified_facts_with_confidence(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    result = scan_capture(session, capture.id, "frankel-pixel")
+    result = scan_capture(session, capture.id, "frankel-pixel", owner_user_id=None)
     bundle = result["bundle"]
     assert bundle.get("scan") is True
     assert bundle["has_verified_facts"] is True

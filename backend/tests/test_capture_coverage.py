@@ -73,7 +73,7 @@ def test_pc_narration_005_date_outside_loaded_captures(session):
 
     result = diagnose(
         session, cap.id, device.label,
-        "Where was GPS on Aug 28?",
+        "Where was GPS on Aug 28?", None,
     )
     coverage = result["bundle"]["capture_coverage"]
     assert coverage["question_date"] == "08-28"
@@ -101,7 +101,7 @@ def test_pc_narration_006_date_inside_no_evidence_is_not_a_gap(session):
 
     bundle = build_diagnosis_bundle(
         session, cap.id, device.label,
-        "Where was GPS on Aug 19?",
+        "Where was GPS on Aug 19?", None,
     )
     coverage = bundle["capture_coverage"]
     assert coverage["question_date"] == "08-19"
@@ -128,7 +128,7 @@ def test_pc_narration_007_gap_between_captures_not_just_minmax(session):
 
     bundle = build_diagnosis_bundle(
         session, cap_aug.id, device.label,
-        "What happened on Aug 28?",
+        "What happened on Aug 28?", None,
     )
     coverage = bundle["capture_coverage"]
     assert coverage["question_date"] == "08-28"
@@ -159,7 +159,7 @@ def test_no_date_in_question_does_not_fake_a_coverage_warning(session):
 
     bundle = build_diagnosis_bundle(
         session, cap.id, device.label,
-        "Was there a crash on this device?",
+        "Was there a crash on this device?", None,
     )
     coverage = bundle["capture_coverage"]
     assert coverage["question_date_parse"] == "absent"
@@ -191,7 +191,7 @@ def test_investigation_path_discloses_per_capture_coverage_not_top_level(session
     session.add(InvestigationCaptureLink(investigation_id=investigation.id, capture_id=cap_b.id))
     session.commit()
 
-    result = diagnose_investigation(session, investigation.id, "Where was GPS on Aug 28?")
+    result = diagnose_investigation(session, investigation.id, "Where was GPS on Aug 28?", None)
     bundle = result["bundle"]
 
     # No top-level capture_coverage -- rule 16 exists precisely because this
@@ -213,7 +213,7 @@ def test_scan_without_a_question_date_has_no_coverage_warning(session):
     cap = _capture(session, device, "synthetic-aug19.zip")
     _focus(session, cap.id, "08-19 12:00:00")
 
-    result = scan_capture(session, cap.id, device.label)
+    result = scan_capture(session, cap.id, device.label, None)
     coverage = result["bundle"]["capture_coverage"]
     assert coverage["question_date_parse"] == "absent"
     assert coverage["statement"] is None

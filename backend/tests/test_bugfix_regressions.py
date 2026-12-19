@@ -198,7 +198,7 @@ def test_package_entity_confidence_not_inflated_by_empty_sibling_capture():
         ))
         session.commit()
 
-        history = package_history_across_device(session, "synth-device", "com.example.player")
+        history = package_history_across_device(session, "synth-device", "com.example.player", None)
         assert len(history.target_sdk_by_capture) == 2  # both captures were searched
         assert history.captures_checked == 1  # only the one that contributed a row
         # captures_on_file must stay the true total (2) alongside the narrower

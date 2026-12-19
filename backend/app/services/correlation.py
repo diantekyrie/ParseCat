@@ -34,8 +34,17 @@ class PackageHistory:
     ever_hosted_foreground_service: bool
 
 
-def captures_for_device(session: Session, device_label: str) -> list[Capture]:
-    device = session.exec(select(Device).where(Device.label == device_label)).first()
+def captures_for_device(session: Session, device_label: str, owner_user_id: int) -> list[Capture]:
+    """owner_user_id is required, not optional: device labels are unique
+    per (owner_user_id, label), not globally (two different users can both
+    have a device labeled "Pixel") -- see the label-ownership migration in
+    app/db.py. Looking a device up by label alone, as this did before,
+    would pull in whichever user's same-labeled device the query happened
+    to find first, leaking their captures into another user's device-wide
+    evidence (Arch review on #123)."""
+    device = session.exec(
+        select(Device).where(Device.label == device_label, Device.owner_user_id == owner_user_id)
+    ).first()
     if device is None:
         return []
     return list(session.exec(
@@ -52,12 +61,14 @@ def _evidence_capture_count(*row_groups) -> int:
     return len({row.capture_id for group in row_groups for row in group})
 
 
-def package_history_across_device(session: Session, device_label: str, package: str) -> PackageHistory:
+def package_history_across_device(
+    session: Session, device_label: str, package: str, owner_user_id: int,
+) -> PackageHistory:
     """The check that would have turned "Disney+ apparently didn't request
     audio focus in this file" into a corroborated, multi-capture finding
     instead of a single-file guess.
     """
-    captures = captures_for_device(session, device_label)
+    captures = captures_for_device(session, device_label, owner_user_id)
     capture_ids = [c.id for c in captures]
 
     request_count = 0

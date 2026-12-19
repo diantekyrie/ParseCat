@@ -515,7 +515,7 @@ def _derive_memory_growth(sample_rows, capture_tag, min_delta_kb: int = 20 * 102
 
 def build_diagnosis_bundle(
     session: Session, capture_id: int, device_label: str, question: str,
-    owner_user_id: int, include_all_evidence: bool = False,
+    owner_user_id: int | None, include_all_evidence: bool = False,
 ) -> dict:
     """Everything diagnose() needs except the actual LLM call -- pulled out
     so investigation-level diagnosis (see diagnose_investigation()) can
@@ -1730,7 +1730,7 @@ SCAN_SYSTEM_PROMPT = SYSTEM_PROMPT + """
 
 
 def scan_capture(
-    session: Session, capture_id: int, device_label: str, owner_user_id: int, provider: str | None = None,
+    session: Session, capture_id: int, device_label: str, owner_user_id: int | None, provider: str | None = None,
     byok_api_key: str | None = None, byok_model: str | None = None,
 ) -> dict:
     """Auto-scan: gather every evidence category with no question at all,
@@ -1868,7 +1868,7 @@ def _run_llm(
 
 
 def diagnose(
-    session: Session, capture_id: int, device_label: str, question: str, owner_user_id: int,
+    session: Session, capture_id: int, device_label: str, question: str, owner_user_id: int | None,
     provider: str | None = None, history: list[dict] | None = None,
     byok_api_key: str | None = None, byok_model: str | None = None,
 ) -> dict:
@@ -1912,7 +1912,7 @@ INVESTIGATION_SYSTEM_PROMPT = SYSTEM_PROMPT + """
 
 
 def diagnose_investigation(
-    session: Session, investigation_id: int, question: str, owner_user_id: int, provider: str | None = None,
+    session: Session, investigation_id: int, question: str, owner_user_id: int | None, provider: str | None = None,
     history: list[dict] | None = None,
     byok_api_key: str | None = None, byok_model: str | None = None,
 ) -> dict:

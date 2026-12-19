@@ -34,7 +34,7 @@ class PackageHistory:
     ever_hosted_foreground_service: bool
 
 
-def captures_for_device(session: Session, device_label: str, owner_user_id: int) -> list[Capture]:
+def captures_for_device(session: Session, device_label: str, owner_user_id: int | None) -> list[Capture]:
     """owner_user_id is required, not optional: device labels are unique
     per (owner_user_id, label), not globally (two different users can both
     have a device labeled "Pixel") -- see the label-ownership migration in
@@ -62,7 +62,7 @@ def _evidence_capture_count(*row_groups) -> int:
 
 
 def package_history_across_device(
-    session: Session, device_label: str, package: str, owner_user_id: int,
+    session: Session, device_label: str, package: str, owner_user_id: int | None,
 ) -> PackageHistory:
     """The check that would have turned "Disney+ apparently didn't request
     audio focus in this file" into a corroborated, multi-capture finding

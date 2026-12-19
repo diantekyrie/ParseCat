@@ -35,13 +35,21 @@ class PackageHistory:
 
 
 def captures_for_device(session: Session, device_label: str, owner_user_id: int | None) -> list[Capture]:
-    """owner_user_id is required, not optional: device labels are unique
-    per (owner_user_id, label), not globally (two different users can both
-    have a device labeled "Pixel") -- see the label-ownership migration in
-    app/db.py. Looking a device up by label alone, as this did before,
-    would pull in whichever user's same-labeled device the query happened
-    to find first, leaking their captures into another user's device-wide
-    evidence (Arch review on #123)."""
+    """This argument is always passed explicitly, never defaulted away:
+    device labels are unique per (owner_user_id, label), not globally (two
+    different users can both have a device labeled "Pixel") -- see the
+    label-ownership migration in app/db.py. Looking a device up by label
+    alone, as this did before, would pull in whichever user's same-labeled
+    device the query happened to find first, leaking their captures into
+    another user's device-wide evidence (Arch review on #123).
+
+    None is not "any owner" -- `Device.owner_user_id == None` compiles to
+    IS NULL, so it only matches unowned legacy rows (pre-ownership data),
+    the same safe behavior every test fixture here relies on. Every real
+    (production) caller passes a real int from get_current_user_id; None
+    only ever comes from a test fixture that never set an owner. Do not
+    give this a None default to make it "optional" -- that would silently
+    reopen the leak for any caller that forgets to pass one."""
     device = session.exec(
         select(Device).where(Device.label == device_label, Device.owner_user_id == owner_user_id)
     ).first()

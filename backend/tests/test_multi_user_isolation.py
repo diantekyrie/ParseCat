@@ -177,6 +177,62 @@ def test_a_saved_byok_key_cannot_narrate_another_users_capture(client):
     assert as_other.status_code == 404
 
 
+def _crash_bugreport(package: str) -> str:
+    return f"""\
+------ SYSTEM LOG (logcat -v threadtime -v printable -v uid -d *:v) ------
+08-19 21:11:50.000 10380  2974  2974 D keystore2: debug line 0
+08-19 21:11:56.218 10380  2974  2974 E AndroidRuntime: FATAL EXCEPTION: main
+08-19 21:11:56.218 10380  2974  2974 E AndroidRuntime: Process: {package}, PID: 2974
+08-19 21:11:56.218 10380  2974  2974 E AndroidRuntime: java.lang.OutOfMemoryError: Failed to allocate a 32 byte allocation
+08-19 21:11:56.218 10380  2974  2974 E AndroidRuntime: \tat dalvik.system.VMRuntime.newNonMovableArray(Native Method)
+------ 0.326s was the duration of 'SYSTEM LOG' ------
+"""
+
+
+def test_scan_device_wide_crash_evidence_does_not_leak_another_users_same_label_device(client):
+    """Arch review on #123: build_diagnosis_bundle's (and correlation.py's
+    captures_for_device's) "device-wide" evidence gathering used to look a
+    Device up by label alone -- but labels are unique per owner, not
+    globally (see the label-ownership migration in app/db.py; two users
+    can both legitimately have a device labeled "shared-label"). Scanning
+    A's own capture could silently pull in B's same-labeled device's
+    crashes as if they were part of A's own device's history, even though
+    A never had access to B's capture directly. This is not #404-shaped
+    like the other isolation tests above -- A's request is entirely
+    legitimate, the leak is in what comes back for it.
+
+    B uploads FIRST deliberately: an unfiltered `select(Device).where(label
+    == ...).first()` has no ORDER BY, so it returns whichever matching row
+    SQLite happens to store first -- normally insertion order (lowest
+    rowid). Uploading A second means a label-only lookup resolves to B's
+    device, not A's own, which is what actually exposes the leak; uploading
+    A first let an earlier version of this test pass by sheer insertion-
+    order luck even against the unfixed code, with no owner filter at all.
+    """
+    upload_b = client.post(
+        "/api/captures",
+        data={"device_label": "shared-label"},
+        files={"file": ("logcat.txt", _crash_bugreport("com.example.userb").encode(), "text/plain")},
+        headers=_headers(USER_B_ID),
+    )
+    upload_a = client.post(
+        "/api/captures",
+        data={"device_label": "shared-label"},
+        files={"file": ("logcat.txt", _crash_bugreport("com.example.usera").encode(), "text/plain")},
+        headers=_headers(USER_A_ID),
+    )
+    assert upload_b.status_code == 200
+    assert upload_a.status_code == 200
+    capture_a_id = upload_a.json()["capture_id"]
+
+    scan = client.post(f"/api/captures/{capture_a_id}/scan", headers=_headers(USER_A_ID))
+    assert scan.status_code == 200
+    crash_evidence = scan.json()["bundle"]["device_wide_crash_evidence"]
+    packages = {c["package"] for c in crash_evidence["java_crashes"]}
+    assert packages == {"com.example.usera"}  # never userb's, despite the shared label
+    assert "across all 1 capture(s)" in crash_evidence["note"]  # not 2 -- B's capture isn't a "sibling" of A's
+
+
 def test_cannot_archive_another_users_device(client):
     _upload(client, USER_A_ID, "a-device")
 

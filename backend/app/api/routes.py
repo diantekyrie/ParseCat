@@ -550,7 +550,7 @@ def diagnose_capture(
     )
 
     result = diagnose(
-        session, capture_id, device.label, question,
+        session, capture_id, device.label, question, current_user_id,
         provider=provider, history=_parse_history(history),
         byok_api_key=resolved_key, byok_model=resolved_model,
     )
@@ -576,7 +576,7 @@ def scan_capture_route(
         provider, byok_api_key, byok_model, session, current_user_id,
     )
     return scan_capture(
-        session, capture_id, device.label, provider=provider,
+        session, capture_id, device.label, current_user_id, provider=provider,
         byok_api_key=resolved_key, byok_model=resolved_model,
     )
 
@@ -604,7 +604,7 @@ def diagnose_investigation_route(
     )
 
     result = diagnose_investigation(
-        session, investigation.id, question,
+        session, investigation.id, question, current_user_id,
         provider=provider, history=_parse_history(history),
         byok_api_key=resolved_key, byok_model=resolved_model,
     )

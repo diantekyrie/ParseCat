@@ -198,7 +198,7 @@ def test_package_entity_confidence_not_inflated_by_empty_sibling_capture():
         ))
         session.commit()
 
-        history = package_history_across_device(session, "synth-device", "com.example.player")
+        history = package_history_across_device(session, "synth-device", "com.example.player", None)
         assert len(history.target_sdk_by_capture) == 2  # both captures were searched
         assert history.captures_checked == 1  # only the one that contributed a row
         # captures_on_file must stay the true total (2) alongside the narrower
@@ -234,6 +234,65 @@ def test_package_entity_confidence_not_inflated_by_empty_sibling_capture():
         assert claim["cross_capture_history"]["captures_on_file"] == 2
         # Old len(captures) scoring would have upgraded this to MEDIUM.
         assert score_confidence(1, 2)[0] == "MEDIUM"
+
+
+def test_package_history_across_device_does_not_leak_another_owners_same_label_device():
+    """Arch review on #123, non-blocking follow-up: the HTTP-level isolation
+    test in test_multi_user_isolation.py exercises this fix through
+    reasoning.py's build_diagnosis_bundle (device_wide_crash_evidence);
+    this is the same fix at the correlation.py layer directly --
+    package_history_across_device itself, not just something that calls it.
+    """
+    from sqlmodel import Session, SQLModel, create_engine
+
+    from app.models.db_models import Capture, Device, FocusEventRow
+    from app.services.correlation import package_history_across_device
+
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False})
+    SQLModel.metadata.create_all(engine)
+    with Session(engine) as session:
+        # Same label, two different owners -- exactly what per-owner label
+        # uniqueness allows (see the label-ownership migration in app/db.py).
+        # Owner 2's device is inserted FIRST, deliberately: an unfiltered
+        # `select(Device).where(label == ...).first()` has no ORDER BY, so
+        # it returns whichever row SQLite stores first (insertion order in
+        # practice) -- inserting owner 1's device second means a
+        # label-only lookup resolves to owner 2's device, not owner 1's
+        # own, which is what actually exposes the leak (see the same
+        # insertion-order lesson in test_multi_user_isolation.py).
+        owner_2_device = Device(label="shared-device", owner_user_id=2)
+        owner_1_device = Device(label="shared-device", owner_user_id=1)
+        session.add(owner_2_device)
+        session.add(owner_1_device)
+        session.commit()
+        session.refresh(owner_1_device)
+        session.refresh(owner_2_device)
+
+        owner_1_capture = Capture(device_id=owner_1_device.id, original_filename="owner1.zip")
+        owner_2_capture = Capture(device_id=owner_2_device.id, original_filename="owner2.zip")
+        session.add(owner_1_capture)
+        session.add(owner_2_capture)
+        session.commit()
+        session.refresh(owner_1_capture)
+        session.refresh(owner_2_capture)
+
+        def _focus(capture_id, count):
+            for _ in range(count):
+                session.add(FocusEventRow(
+                    capture_id=capture_id, timestamp="01-01 00:00:00.000", event_type="request",
+                    package="com.example.player", uid=None, pid=None, usage=None,
+                    request_result=None, loss_code=None, detail="request",
+                    source_section="audio", source_line_start=1, source_line_end=1,
+                ))
+
+        _focus(owner_1_capture.id, count=1)
+        _focus(owner_2_capture.id, count=5)  # distinct count -- would be an obvious tell if it leaked in
+        session.commit()
+
+        history = package_history_across_device(session, "shared-device", "com.example.player", 1)
+        assert history.captures_checked == 1  # only owner 1's capture, not both
+        assert history.captures_on_file == 1  # not 2 -- owner 2's device is a different device entirely
+        assert history.focus_request_count == 1  # not 6 -- owner 2's 5 requests never entered the count
 
 
 def test_device_context_allowlist_excludes_serial():

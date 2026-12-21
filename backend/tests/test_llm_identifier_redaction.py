@@ -104,7 +104,7 @@ def test_pc_narration_008_wifi_identifiers_absent_from_llm_bundle(session):
 
     bundle = build_diagnosis_bundle(
         session, cap.id, device.label,
-        "Why did Wi-Fi disconnect?",
+        "Why did Wi-Fi disconnect?", None,
     )
     wifi = bundle.get("device_wide_wifi_evidence")
     assert wifi is not None
@@ -173,7 +173,7 @@ def test_pc_narration_009_pairing_mac_absent_from_llm_bundle(session):
 
     bundle = build_diagnosis_bundle(
         session, cap.id, device.label,
-        "Is the companion device paired over Bluetooth?",
+        "Is the companion device paired over Bluetooth?", None,
     )
     pairing = bundle.get("device_wide_pairing_evidence")
     assert pairing is not None

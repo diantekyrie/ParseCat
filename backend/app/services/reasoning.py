@@ -17,7 +17,7 @@ from sqlmodel import Session
 
 from sqlmodel import select
 
-from app.llm import BYOK_PROVIDER_ID, get_byok_client, get_llm_client, resolve_provider_id
+from app.llm import byok_narrated_by, get_byok_client, get_llm_client, resolve_provider_id
 from app.models.db_models import (
     AnrBlockingThreadRow,
     AnrMainThreadSnapshotRow,
@@ -515,7 +515,7 @@ def _derive_memory_growth(sample_rows, capture_tag, min_delta_kb: int = 20 * 102
 
 def build_diagnosis_bundle(
     session: Session, capture_id: int, device_label: str, question: str,
-    include_all_evidence: bool = False,
+    owner_user_id: int | None, include_all_evidence: bool = False,
 ) -> dict:
     """Everything diagnose() needs except the actual LLM call -- pulled out
     so investigation-level diagnosis (see diagnose_investigation()) can
@@ -544,7 +544,7 @@ def build_diagnosis_bundle(
 
     claims = []
     for ev in entities:
-        history = package_history_across_device(session, device_label, ev.package) if want_history else None
+        history = package_history_across_device(session, device_label, ev.package, owner_user_id) if want_history else None
         claims.append(build_entity_claim(ev, history))
 
     bundle = {
@@ -592,7 +592,9 @@ def build_diagnosis_bundle(
     # citations stay traceable. Confidence is upgraded accordingly by
     # captures_checked (see score_confidence) -- checking N captures for a
     # device-wide fact is real corroboration, not just checking one.
-    device = session.exec(select(Device).where(Device.label == device_label)).first()
+    device = session.exec(
+        select(Device).where(Device.label == device_label, Device.owner_user_id == owner_user_id)
+    ).first()
     sibling_captures = (
         session.exec(select(Capture).where(Capture.device_id == device.id)).all()
         if device else []
@@ -1728,7 +1730,7 @@ SCAN_SYSTEM_PROMPT = SYSTEM_PROMPT + """
 
 
 def scan_capture(
-    session: Session, capture_id: int, device_label: str, provider: str | None = None,
+    session: Session, capture_id: int, device_label: str, owner_user_id: int | None, provider: str | None = None,
     byok_api_key: str | None = None, byok_model: str | None = None,
 ) -> dict:
     """Auto-scan: gather every evidence category with no question at all,
@@ -1737,7 +1739,7 @@ def scan_capture(
     """
     question = "Full automatic scan: what problems are present on this device?"
     bundle = build_diagnosis_bundle(
-        session, capture_id, device_label, question, include_all_evidence=True,
+        session, capture_id, device_label, question, owner_user_id, include_all_evidence=True,
     )
     bundle["ranked_findings"] = rank_findings(bundle)
     bundle["scan"] = True
@@ -1820,9 +1822,11 @@ def _run_llm(
     """Returns (report_text, llm_error, narrated_by).
 
     `narrated_by` is the provider id that actually produced report_text
-    (#84) -- BYOK_PROVIDER_ID when a visitor key ran, else the id
-    get_llm_client resolved (including auto-detect for provider=None). It
-    is always a fixed id from app.llm, never the key, a key prefix, the
+    (#84) -- byok_narrated_by(provider) when a saved/visitor key ran (one
+    id per BYOK provider since #123's multi-provider BYOK, never a single
+    constant -- see that function's docstring), else the id get_llm_client
+    resolved (including auto-detect for provider=None). It is always a
+    fixed id derived from app.llm, never the key, a key prefix, the
     visitor's model string, or the echoed request `provider`. None when
     narration failed (nothing was narrated) or the id can't be resolved,
     so the UI shows no source label rather than a wrong one.
@@ -1839,13 +1843,16 @@ def _run_llm(
         # could still hand this a whitespace-only string, which `if
         # byok_api_key:` alone would treat as a real key.
         byok_key = (byok_api_key or "").strip()
-        # A visitor-supplied key always wins over the `provider` dropdown --
-        # see get_byok_client for why this is a distinct consent path, not
-        # a bypass of the operator's own egress gate (and why it's gated
-        # off by default via BYOK_ENV).
+        # A user's own key always wins over the operator's configured key
+        # for whichever provider is selected -- see get_byok_client for why
+        # this is a distinct consent path (and why it's gated off by
+        # default via BYOK_ENV). The caller (app/api/routes.py's
+        # _resolve_byok) only ever hands byok_api_key through when
+        # `provider` is itself BYOK-capable, so `provider` here is already
+        # the right one to use for the BYOK client too.
         if byok_key:
-            llm = get_byok_client(byok_key, byok_model)
-            narrated_by = BYOK_PROVIDER_ID
+            llm = get_byok_client(provider, byok_key, byok_model)
+            narrated_by = byok_narrated_by(provider)
         else:
             llm = get_llm_client(provider)
             narrated_by = resolve_provider_id(provider)
@@ -1861,11 +1868,11 @@ def _run_llm(
 
 
 def diagnose(
-    session: Session, capture_id: int, device_label: str, question: str,
+    session: Session, capture_id: int, device_label: str, question: str, owner_user_id: int | None,
     provider: str | None = None, history: list[dict] | None = None,
     byok_api_key: str | None = None, byok_model: str | None = None,
 ) -> dict:
-    bundle = build_diagnosis_bundle(session, capture_id, device_label, question)
+    bundle = build_diagnosis_bundle(session, capture_id, device_label, question, owner_user_id)
     report_text, llm_error, narrated_by = _run_llm(
         bundle, SYSTEM_PROMPT, provider, history, byok_api_key=byok_api_key, byok_model=byok_model,
     )
@@ -1905,7 +1912,7 @@ INVESTIGATION_SYSTEM_PROMPT = SYSTEM_PROMPT + """
 
 
 def diagnose_investigation(
-    session: Session, investigation_id: int, question: str, provider: str | None = None,
+    session: Session, investigation_id: int, question: str, owner_user_id: int | None, provider: str | None = None,
     history: list[dict] | None = None,
     byok_api_key: str | None = None, byok_model: str | None = None,
 ) -> dict:
@@ -1928,7 +1935,7 @@ def diagnose_investigation(
     for capture in capture_rows:
         device = session.get(Device, capture.device_id)
         device_label = device.label if device else "unknown"
-        per_capture = build_diagnosis_bundle(session, capture.id, device_label, question)
+        per_capture = build_diagnosis_bundle(session, capture.id, device_label, question, owner_user_id)
         captures_bundle.append({
             "capture_id": capture.id,
             "original_filename": capture.original_filename,

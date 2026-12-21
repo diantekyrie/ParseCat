@@ -74,7 +74,7 @@ def test_multi_capture_correlation_checks_full_history(session):
     else:
         expected_captures = 1
 
-    history = package_history_across_device(session, "frankel-pixel", "com.disney.disneyplus")
+    history = package_history_across_device(session, "frankel-pixel", "com.disney.disneyplus", owner_user_id=None)
     assert history.captures_checked == expected_captures
     # Whatever the finding, it must say how many captures backed it --
     # never a silent single-file guess dressed up as a stronger claim.
@@ -84,7 +84,7 @@ def test_diagnose_returns_confidence_tied_to_corroboration(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
     result = diagnose(
         session, capture.id, "frankel-pixel",
-        "Has com.disney.disneyplus ever requested audio focus across all captures?",
+        "Has com.disney.disneyplus ever requested audio focus across all captures?", owner_user_id=None,
     )
     claims = result["bundle"]["claims"]
     assert len(claims) >= 1
@@ -118,7 +118,7 @@ def test_crash_question_surfaces_device_wide_evidence_without_naming_an_app(sess
     # question doesn't name one. Crash-shaped questions now get device-wide
     # crash evidence regardless of whether any app was named.
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    result = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?")
+    result = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?", owner_user_id=None)
     assert result["bundle"]["claims"] == []
     evidence = result["bundle"]["device_wide_crash_evidence"]
     assert len(evidence["java_crashes"]) == 1
@@ -128,7 +128,7 @@ def test_crash_question_surfaces_device_wide_evidence_without_naming_an_app(sess
 
 def test_named_app_crash_data_included_in_its_own_claim(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    result = diagnose(session, capture.id, "frankel-pixel", "Did com.android.systemui crash?")
+    result = diagnose(session, capture.id, "frankel-pixel", "Did com.android.systemui crash?", owner_user_id=None)
     claim = next(c for c in result["bundle"]["claims"] if c["package"] == "com.android.systemui")
     assert len(claim["verified_state"]["crash_events"]) == 1
     assert claim["verified_state"]["crash_events"][0]["exception_class"] == "DeadSystemException"
@@ -136,7 +136,7 @@ def test_named_app_crash_data_included_in_its_own_claim(session):
 
 def test_explicit_provider_selection_is_honored_and_reported_back(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    result = diagnose(session, capture.id, "frankel-pixel", "Was there a crash?", provider="stub")
+    result = diagnose(session, capture.id, "frankel-pixel", "Was there a crash?", provider="stub", owner_user_id=None)
     assert result["provider"] == "stub"
     assert "[stub LLM" in result["report"]
 
@@ -155,7 +155,7 @@ def test_unknown_provider_raises_rather_than_silently_falling_back():
 
 def test_named_app_anr_data_included_in_its_own_claim(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    result = diagnose(session, capture.id, "frankel-pixel", "Did com.disney.wdpro.dlr ANR?")
+    result = diagnose(session, capture.id, "frankel-pixel", "Did com.disney.wdpro.dlr ANR?", owner_user_id=None)
     claim = next(c for c in result["bundle"]["claims"] if c["package"] == "com.disney.wdpro.dlr")
     assert len(claim["verified_state"]["anrs"]) == 2
     assert "failed to complete startup" in claim["verified_state"]["anrs"][0]["reason"]
@@ -163,7 +163,7 @@ def test_named_app_anr_data_included_in_its_own_claim(session):
 
 def test_wifi_question_surfaces_device_wide_disconnection_evidence(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    result = diagnose(session, capture.id, "frankel-pixel", "Did Wi-Fi drop or disconnect?")
+    result = diagnose(session, capture.id, "frankel-pixel", "Did Wi-Fi drop or disconnect?", owner_user_id=None)
     evidence = result["bundle"]["device_wide_wifi_evidence"]
     assert len(evidence["disconnections"]) == 3
     assert evidence.get("confidence")
@@ -205,7 +205,7 @@ def test_two_word_brand_names_concatenated_in_package_ids_are_found(session):
     result = diagnose(
         session, capture.id, "frankel-pixel",
         "The phone was draining battery fast and I'm wondering if it was from "
-        "watching Disney Plus while connected to VPN using Proton VPN.",
+        "watching Disney Plus while connected to VPN using Proton VPN.", owner_user_id=None,
     )
     claims = {c["package"]: c for c in result["bundle"]["claims"]}
     assert "com.disney.disneyplus" in claims
@@ -234,7 +234,7 @@ def test_single_word_brand_name_with_no_space_is_found_when_unique(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
     result = diagnose(
         session, capture.id, "frankel-pixel",
-        "was the battery drained quickly due to using Disney Plus and ProtonVPN at the same time?",
+        "was the battery drained quickly due to using Disney Plus and ProtonVPN at the same time?", owner_user_id=None,
     )
     matched = {c["package"] for c in result["bundle"]["claims"]}
     assert "ch.protonvpn.android" in matched
@@ -250,7 +250,7 @@ def test_battery_question_surfaces_real_per_app_mah_attribution(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
     result = diagnose(
         session, capture.id, "frankel-pixel",
-        "was the battery drained quickly due to using Disney Plus and ProtonVPN at the same time?",
+        "was the battery drained quickly due to using Disney Plus and ProtonVPN at the same time?", owner_user_id=None,
     )
     claims = {c["package"]: c for c in result["bundle"]["claims"]}
     assert claims["com.disney.disneyplus"]["verified_state"]["battery"]["total_mah"] > 0
@@ -292,7 +292,7 @@ def test_diagnose_investigation_merges_bundles_across_all_linked_captures(sessio
     investigation = session.exec(
         select(Investigation).where(Investigation.label == "test-investigation")
     ).first()
-    result = diagnose_investigation(session, investigation.id, "Was there a crash on this device?")
+    result = diagnose_investigation(session, investigation.id, "Was there a crash on this device?", owner_user_id=None)
 
     assert len(result["bundle"]["captures"]) == expected_captures
     first = result["bundle"]["captures"][0]
@@ -308,7 +308,7 @@ def test_diagnose_bundle_includes_real_device_context(session):
     # report can open with real build fingerprint/kernel/security-patch
     # info instead of the LLM guessing at or omitting it.
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    result = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?")
+    result = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?", owner_user_id=None)
     device_context = result["bundle"]["device_context"]
     assert device_context["manufacturer"]
     assert device_context["build_fingerprint"]
@@ -318,12 +318,12 @@ def test_diagnose_bundle_includes_real_device_context(session):
 def test_diagnose_bundle_evidence_sources_reflects_what_was_actually_checked(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
 
-    crash_result = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?")
+    crash_result = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?", owner_user_id=None)
     categories = {e["category"] for e in crash_result["bundle"]["evidence_sources"]}
     assert "crash / ANR / native-crash evidence" in categories
     assert "Wi-Fi disconnection evidence" not in categories  # question never mentioned wifi
 
-    wifi_result = diagnose(session, capture.id, "frankel-pixel", "Did Wi-Fi drop?")
+    wifi_result = diagnose(session, capture.id, "frankel-pixel", "Did Wi-Fi drop?", owner_user_id=None)
     categories = {e["category"] for e in wifi_result["bundle"]["evidence_sources"]}
     assert "Wi-Fi disconnection evidence" in categories
     assert "crash / ANR / native-crash evidence" not in categories
@@ -338,10 +338,10 @@ def test_diagnose_history_is_passed_to_llm_but_not_treated_as_new_evidence(sessi
     # a vague follow-up doesn't inherit the parent question's evidence
     # categories automatically.
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    first = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?")
+    first = diagnose(session, capture.id, "frankel-pixel", "Was there a crash on this device?", owner_user_id=None)
     followup = diagnose(
         session, capture.id, "frankel-pixel", "Should I be worried about that?",
-        history=[{"question": first["bundle"]["question"], "report": first["report"]}],
+        history=[{"question": first["bundle"]["question"], "report": first["report"]}], owner_user_id=None,
     )
     assert followup["bundle"]["evidence_sources"] == []
     assert "device_wide_crash_evidence" not in followup["bundle"]
@@ -355,7 +355,7 @@ def test_auto_scan_gathers_every_evidence_category_without_a_question(session):
     from app.services.reasoning import scan_capture
 
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    result = scan_capture(session, capture.id, "frankel-pixel")
+    result = scan_capture(session, capture.id, "frankel-pixel", owner_user_id=None)
     bundle = result["bundle"]
 
     assert bundle["scan"] is True
@@ -451,7 +451,7 @@ def test_every_keyword_trigger_regex_actually_matches_its_own_keywords():
 
 def test_memory_question_surfaces_process_kill_evidence(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
-    result = diagnose(session, capture.id, "frankel-pixel", "Did anything get killed for memory?")
+    result = diagnose(session, capture.id, "frankel-pixel", "Did anything get killed for memory?", owner_user_id=None)
     evidence = result["bundle"].get("device_wide_memory_evidence")
     if evidence is None:
         pytest.skip("fixture has no am_kill/am_proc_died events")
@@ -515,7 +515,7 @@ def test_crash_evidence_is_gathered_for_a_plural_crashes_question(session):
     capture = _ingest(session, "frankel-pixel", CAPTURE_1)
     result = diagnose(
         session, capture.id, "frankel-pixel",
-        "tell me about any crashes, network disconnects, and bluetooth issues.",
+        "tell me about any crashes, network disconnects, and bluetooth issues.", owner_user_id=None,
     )
     bundle = result["bundle"]
     assert "device_wide_crash_evidence" in bundle, \
